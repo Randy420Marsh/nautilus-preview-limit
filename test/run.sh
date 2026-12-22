@@ -10,11 +10,13 @@ if [ "$1" != inside ]; then
     trap 'rm -rf -- "${work:?}"' EXIT
     echo "Making ${1:-2500} pictures ..."
     python3 "$here/make_pictures.py" "$work/pictures" "$work/home/.cache" "${1:-2500}" || exit 1
+    # The invisible screen would start the IBus input helper, which reports a crash when the screen closes: put an empty one first.
+    mkdir "$work/bin" && printf '#!/bin/sh\nexit 0\n' > "$work/bin/ibus-daemon" && chmod +x "$work/bin/ibus-daemon" || exit 1
     # A service of its own: every program started in here ends together with it.
     systemd-run --user --quiet --wait --pipe --collect --unit=nautilus-preview-limit-test \
         env -u DISPLAY -u WAYLAND_DISPLAY -u LD_PRELOAD -u GSK_RENDERER HOME="$work/home" XDG_CACHE_HOME="$work/home/.cache" \
         XDG_CONFIG_HOME="$work/home/.config" XDG_DATA_HOME="$work/home/.local/share" GSETTINGS_BACKEND=memory GDK_BACKEND=wayland \
-        PATH="$work/home/.local/bin:/usr/local/bin:/usr/bin:/bin" \
+        PATH="$work/bin:$work/home/.local/bin:/usr/local/bin:/usr/bin:/bin" \
         dbus-run-session -- "$here/run.sh" inside "$work" 2>"$work/log"
     result=$?
     [ $result = 0 ] || { echo "Failed. Last messages:"; tail -30 "$work/log"; }

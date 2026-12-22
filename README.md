@@ -4,7 +4,7 @@ A small workaround for GNOME Files (Nautilus) 50 freezing or crashing with **"To
 
 Previews keep working. Nautilus just opens at most 16 cached previews at a time instead of hundreds. The Nautilus program itself is not changed, everything is installed in your home folder, and no `sudo` is needed.
 
-| 2,500 pictures, 641 in view at once | Normal Nautilus 50.2.2 | With this workaround |
+| Folder with 2,500 pictures, 641 of them loaded at once | Normal Nautilus 50.2.2 | With this workaround |
 |---|---:|---:|
 | Preview files open at the same time | **641** | **16** |
 | All files open at the same time | 718 | 93 |
@@ -104,7 +104,7 @@ Also required: Nautilus installed as a normal package in `/usr/bin/nautilus` (no
 
 ## What goes wrong
 
-**1. Every preview is opened at once.** For each picture that comes into view, `src/nautilus-image.c` opens the cached preview with `g_file_read_async()`. There is no limit on how many. The files are then decoded by only about ten threads, so in a big folder hundreds of open files wait for their turn.
+**1. Every preview is opened at once.** For each picture that comes into view or close to it, `src/nautilus-image.c` opens the cached preview with `g_file_read_async()`. There is no limit on how many. The files are then decoded by only about ten threads, so in a big folder hundreds of open files wait for their turn.
 
 **2. The limit is low.** Programs in a desktop session may usually open 1024 files. When Nautilus reaches that, GLib cannot create a pipe it needs, and stops the program.
 
